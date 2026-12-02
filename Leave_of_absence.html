@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave of Absence | DALUYAN SSC-UIM</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background: #060a12; color: #f3f4f6; }
+        .glass-panel { background: rgba(15,23,42,.78); border: 1px solid rgba(255,255,255,.12); }
+        .glass-input { width: 100%; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); border-radius: .5rem; padding: .7rem .8rem; font-size: .75rem; color: #fff; color-scheme: dark; }
+        .glass-input option { background: #0b1322; }
+        .glass-input:focus { outline: 2px solid #55CFF5; }
+        label { display: block; font-size: .75rem; color: #cbd5e1; margin-bottom: .35rem; }
+        .submit-button { background: #EEA61C; color: #0b1322; }
+    </style>
+</head>
+<body class="min-h-screen px-4 py-8">
+    <div class="max-w-3xl mx-auto space-y-6">
+        <header class="flex justify-between items-center flex-wrap gap-3">
+            <div>
+                <p class="text-lg font-extrabold text-[#EEA61C]">DALUYAN <span class="text-xs text-[#55CFF5]">SSC-UIM</span></p>
+                <p class="text-[10px] text-slate-400">BatStateU ARASOF-Nasugbu</p>
+            </div>
+            <a href="mechanism-tools.html" class="glass-panel px-4 py-2 rounded-xl text-xs text-[#55CFF5]">&larr; Back to Mechanism Tools</a>
+        </header>
+
+        <main class="glass-panel rounded-2xl p-6 sm:p-8">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-[#55CFF5]">CommAIRS Administrative Form</p>
+            <h1 class="text-2xl font-bold mt-2">Filing of Leave of Absence</h1>
+            <p class="text-xs text-slate-400 mt-2 mb-6">Complete the form below to file your leave request.</p>
+
+            <form id="leaveForm" class="space-y-4">
+                <div>
+                    <label for="email">Filing Officer G-Suite Email *</label>
+                    <input type="email" id="email" name="email" class="glass-input" placeholder="24-XXXXX@g.batstate-u.edu.ph" required>
+                </div>
+                <div>
+                    <label for="committee">Committee *</label>
+                    <select id="committee" name="committee" class="glass-input" required>
+                        <option value="">Select your committee</option>
+                        <option>CommAIRS</option>
+                        <option>CommCREL</option>
+                        <option>CommFIMA</option>
+                        <option>CommPROL</option>
+                        <option>Higher Executives</option>
+                    </select>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="start">Start Date *</label>
+                        <input type="date" id="start" name="start" class="glass-input" required>
+                    </div>
+                    <div>
+                        <label for="end">End Date *</label>
+                        <input type="date" id="end" name="end" class="glass-input" required>
+                    </div>
+                </div>
+                <div>
+                    <label for="reason">Reason for Absence *</label>
+                    <textarea id="reason" name="reason" rows="4" maxlength="1000" class="glass-input" placeholder="Enter your reason for absence..." required></textarea>
+                </div>
+                <p id="message" class="text-xs"></p>
+                <button type="submit" class="submit-button w-full py-3 rounded-xl text-xs font-bold">Submit Leave Request</button>
+            </form>
+        </main>
+
+        <section id="applicationSection" class="glass-panel rounded-2xl p-6 sm:p-8 hidden">
+            <div class="flex justify-between items-center flex-wrap gap-3 mb-6">
+                <div>
+                    <p class="text-[11px] font-bold uppercase tracking-widest text-[#55CFF5]">Submitted Application</p>
+                    <h2 class="text-xl font-bold mt-1">Application Details</h2>
+                </div>
+                <span class="bg-amber-400/15 text-amber-300 px-4 py-2 rounded-full text-xs font-bold">Pending</span>
+            </div>
+            <div id="details" class="space-y-4 text-sm"></div>
+            <div class="flex flex-wrap gap-3 mt-6">
+                <button id="newRequest" type="button" class="submit-button px-5 py-3 rounded-xl text-xs font-bold">New Leave Request</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const form = document.getElementById('leaveForm');
+        const message = document.getElementById('message');
+        const applicationSection = document.getElementById('applicationSection');
+        const details = document.getElementById('details');
+        const email = document.getElementById('email');
+        const committee = document.getElementById('committee');
+        const start = document.getElementById('start');
+        const end = document.getElementById('end');
+        const reason = document.getElementById('reason');
+
+        start.addEventListener('change', function() {
+            end.min = start.value;
+            if (end.value < start.value) end.value = '';
+        });
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            if (end.value < start.value) {
+                message.textContent = 'End Date cannot be earlier than Start Date.';
+                message.style.color = '#FF6F32';
+                return;
+            }
+
+            const application = {
+                email: email.value,
+                committee: committee.value,
+                start: start.value,
+                end: end.value,
+                reason: reason.value,
+                dateSubmitted: new Date().toLocaleString(),
+                status: 'Pending'
+            };
+
+            localStorage.setItem('leaveApplication', JSON.stringify(application));
+            showDetails(application);
+            form.reset();
+            end.min = '';
+            message.textContent = 'Leave request submitted successfully!';
+            message.style.color = '#6ee7a8';
+        });
+
+        function showDetails(application) {
+            details.innerHTML = `
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-xs text-slate-400 mb-1">Email</p>
+                    <p>${application.email}</p>
+                </div>
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-xs text-slate-400 mb-1">Committee</p>
+                    <p>${application.committee}</p>
+                </div>
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-xs text-slate-400 mb-1">Start Date</p>
+                    <p>${application.start}</p>
+                </div>
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-xs text-slate-400 mb-1">End Date</p>
+                    <p>${application.end}</p>
+                </div>
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-xs text-slate-400 mb-1">Reason for Absence</p>
+                    <p>${application.reason}</p>
+                </div>
+                <div class="border-b border-white/10 pb-3">
+                    <p class="text-xs text-slate-400 mb-1">Date Submitted</p>
+                    <p>${application.dateSubmitted}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400 mb-1">Application Status</p>
+                    <p class="text-amber-300 font-bold">${application.status}</p>
+                </div>
+            `;
+            applicationSection.classList.remove('hidden');
+            applicationSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.getElementById('newRequest').addEventListener('click', function() {
+            applicationSection.classList.add('hidden');
+            form.scrollIntoView({ behavior: 'smooth' });
+        });
+
+        const savedApplication = localStorage.getItem('leaveApplication');
+        if (savedApplication) showDetails(JSON.parse(savedApplication));
+    </script>
+</body>
+</html>
